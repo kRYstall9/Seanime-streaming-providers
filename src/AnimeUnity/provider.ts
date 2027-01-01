@@ -10,7 +10,7 @@ class Provider {
     private origin: string = "{{origin}}"
         .replace(/^(https?:\/\/)www\./i, "$1")
         .replace(/\/+$/, "");
-    private userAgent: string = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    private userAgent: string = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
     private inertiaVersion: string = "";
 
     getSettings(): Settings {
@@ -163,8 +163,18 @@ class Provider {
         const embedResponse = await fetch(embedUrl, {
             method: "GET",
             headers: {
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+                "Accept-Language": "en-US,en;q=0.9",
+                "Priority": "u=0, i",
                 "Referer": `${this.apiBaseUrl}/`,
-                "Origin": this.origin,
+                "Sec-CH-UA": '"Google Chrome";v="143", "Chromium";v="143", "Not A(Brand";v="24"',
+                "Sec-CH-UA-Mobile": "?0",
+                "Sec-CH-UA-Platform": '"Windows"',
+                "Sec-Fetch-Dest": "iframe",
+                "Sec-Fetch-Mode": "navigate",
+                "Sec-Fetch-Site": "cross-site",
+                "Sec-Fetch-Storage-Access": "none",
+                "Upgrade-Insecure-Requests": "1",
                 "User-Agent": this.userAgent
             }
         });

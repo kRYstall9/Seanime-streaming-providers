@@ -10,7 +10,7 @@ class Provider {
     private origin: string = "{{origin}}"
         .replace(/^(https?:\/\/)www\./i, "$1")
         .replace(/\/+$/, "");
-    private userAgent: string = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    private userAgent: string = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
     private inertiaVersion: string = "";
 
     getSettings(): Settings {
@@ -163,8 +163,18 @@ class Provider {
         const embedResponse = await fetch(embedUrl, {
             method: "GET",
             headers: {
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+                "Accept-Language": "en-US,en;q=0.9",
+                "Priority": "u=0, i",
                 "Referer": `${this.apiBaseUrl}/`,
-                "Origin": this.origin,
+                "Sec-CH-UA": '"Google Chrome";v="143", "Chromium";v="143", "Not A(Brand";v="24"',
+                "Sec-CH-UA-Mobile": "?0",
+                "Sec-CH-UA-Platform": '"Windows"',
+                "Sec-Fetch-Dest": "iframe",
+                "Sec-Fetch-Mode": "navigate",
+                "Sec-Fetch-Site": "cross-site",
+                "Sec-Fetch-Storage-Access": "none",
+                "Upgrade-Insecure-Requests": "1",
                 "User-Agent": this.userAgent
             }
         });
@@ -322,71 +332,5 @@ class Provider {
         catch (error: any) {
             console.error(error);
         }
-    }
-
-    async _getAnimeEpisodes(start: number, end: number, animeId: string | number, slug: string, episodeLimitForIteration: number = 120): Promise<EpisodeDetails[]> {
-
-        const episodes: EpisodeDetails[] = [];
-        let current = start;
-        let endRange = Math.min(start + episodeLimitForIteration, end);
-
-        console.log(`START - Current: ${current} - endRange: ${endRange}`);
-
-        while (current < end) {
-            let response = await this._makeRequest(`/info_api/${animeId}/0?start_range=${current + 1}&end_range=${endRange}`, "GET", null, null, "json");
-
-            let returnedEpisoeds: EpisodeDetails[] = response.episodes.map((episode: any, index: number): EpisodeDetails => (
-                {
-                    id: episode.id.toString(),
-                    number: Number(episode.number) ?? index + 1,
-                    url: `embed-url/${episode.id.toString()}`
-                }
-            ));
-
-            episodes.push(...returnedEpisoeds);
-            current = endRange;
-            endRange = Math.min(current + episodeLimitForIteration, end);
-
-            console.log(`WHILE - Current: ${current} - endRange: ${endRange}`);
-        }
-
-        if(episodes.length === 0){
-            // Fallback to the main episode page
-            let response = await this._makeRequest(`/anime/${animeId}-${slug}`, "GET", null, null, "text");
-            if(!response){
-                console.error("Failed to fetch episode page for fallback");
-                return [];
-            }
-            let $ = LoadDoc(response);
-            let videoPlayerElement = $('video-player');
-            let episodesJson = videoPlayerElement.attr("episodes");
-            if (!episodesJson) {
-                console.error("Failed to extract anime data from video player for fallback");
-                return [];
-            }
-            console.log("Found anime data in video player, using it for fallback episode list");
-            episodesJson = JSON.parse(episodesJson);
-
-            if(episodesJson && Array.isArray(episodesJson)){
-                console.log("Episodes found in video player data for fallback:", episodesJson.length);
-                episodesJson.forEach((episode: any) => {
-                    episodes.push({
-                        id: episode['id'].toString(),
-                        number: Number(episode.number),
-                        url: `embed-url/${episode['id'].toString()}`
-                    });
-                });
-            }
-        }
-
-        return episodes;
-    }
-
-    _sanitizeTitle(title: string): string {
-        console.log(`Sanitizing title: "${title}"`);
-        return title.toLowerCase()
-            .split(/[\-_:]+/)[0]
-            .replace(/\s+/g, " ")
-            .trim();
     }
 }
